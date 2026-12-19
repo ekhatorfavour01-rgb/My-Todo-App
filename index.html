@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Doable | Task Manager</title>
+        <meta name="description" content="Doable is a simple task manager. Add, edit, filter and finish tasks. your tasks are saved in the browser.">
+        <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+        <!-- THEME BEFORE FIRST PAINT
+       Runs before the page is drawn, so a visitor who chose light mode
+       never sees a dark flash. try/catch keeps the page alive if storage is blocked. -->
+
+       <script>
+
+        try{
+            var saved = localStorage.getItem('doable.theme');
+
+            if (!saved) saved = matchMedia('(refers-color-scheme: light)').matches ? 'light' : 'dark';
+
+            document.documentElement.dataset.theme = saved;
+
+        } catch (e) {
+            document.documentElement.dataset.theme = 'dark';
+        }
+       </script>
+
+        <!-- FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css"/>
+<body>
+
+  <!-- ICON SPRITE
+       Every icon is drawn once here, then reused anywhere with
+       <svg><use href="#i-name"/></svg>. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+    <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></symbol>
+  </svg>
+
+  <div class="app">
+
+    <!-- DARK BACKDROP behind the phone menu -->
+     <div class="scrim" id="scrim" hidden></div>
+
+     <!-- SIDEBAR (on a phone it a slide-in menu) -->
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+
+        <div class="brand">
+            <span class="logo"><svg class="ic"><use href="#i-tick"/></svg></svg></span>
+
+            <span class="brand-name">Doable</span>
+
+            <button class="icon-btn drawer-close" data-action="close-menu" aria-label="Close menu">
+                <svg class="ic"><use href="#i-x"/></svg>
+            </button>
+        </div>
+
+        <nav class="nav" aria-label="Views">
+            <button class="nav-item" data-view="all"><svg class="ic"><use href="#i-list"/></svg><span>All</span><span class="count" data-count="all">0</span></button>
+        <button class="nav-item" data-view="active"><svg class="ic"><use href="#i-circle"/></svg><span>Active</span><span class="count" data-count="active">0</span></button>
+        <button class="nav-item" data-view="today"><svg class="ic"><use href="#i-cal"/></svg><span>Today</span><span class="count" data-count="today">0</span></button>
+        <button class="nav-item" data-view="starred"><svg class="ic"><use href="#i-star"/></svg><span>Starred</span><span class="count" data-count="starred">0</span></button>
+        <button class="nav-item" data-view="done"><svg class="ic"><use href="#i-done"/></svg><span>Completed</span><span class="count" data-count="done">0</span></button>
+      </nav>
+
+      <p class="nav-label">Projects</p>
+      <nav class="nav" aria-label="Projects">
+        <button class="nav-item" data-project="Work"><span class="dot dot-work"></span><span>Work</span><span class="count" data-count-project="Work">0</span></button>
+        <button class="nav-item" data-project="Personal"><span class="dot dot-personal"></span><span>Personal</span><span class="count" data-count-project="Personal">0</span></button>
+        <button class="nav-item" data-project="Finance"><span class="dot dot-finance"></span><span>Finance</span><span class="count" data-count-project="Finance">0</span></button>
+        <button class="nav-item" data-project="School"><span class="dot dot-school"></span><span>School</span><span class="count" data-count-project="School">0</span></button>
+      </nav>
+
+      </aside>
+
+       <!-- MAIN AREA -->
+    <main class="main">
+
+      <header class="topbar">
+        <button class="icon-btn menu-btn" data-action="open-menu" aria-label="Open menu">
+          <svg class="ic"><use href="#i-menu"/></svg>
+        </button>
+
+        <div class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" />
+        </div>
+
+        <button class="icon-btn" data-action="theme" aria-label="Switch between dark and light theme">
+          <svg class="ic icon-sun"><use href="#i-sun"/></svg>
+          <svg class="ic icon-moon"><use href="#i-moon"/></svg>
+        </button>
+
+        <button class="btn btn-primary add-top" data-action="add">
+          <svg class="ic"><use href="#i-plus"/></svg>Add task
+        </button>
+      </header>
+
+      <section class="page-head">
+        <h1 id="pageTitle">All tasks</h1>
+        <p id="pageSub" class="muted"></p>
+      </section>
+
+      <section class="stats" aria-label="Today at a glance">
+        <article class="card stat stat-progress">
+          <div class="stat-top"><span class="eyebrow">Daily progress</span><span class="stat-pct" id="statPct">0%</span></div>
+          <p class="stat-big" id="statProgress">0 of 0 done</p>
+          <div class="bar" role="progressbar" aria-label="Today's progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="statBar"><span id="statBarFill"></span></div>
+          <p class="stat-note" id="statNote"></p>
+        </article>
+        <article class="card stat">
+          <span class="eyebrow">Overdue</span>
+          <p class="stat-big err" id="statOverdue">0</p>
+          <p class="stat-note" id="statOverdueNote"></p>
+        </article>
+        <article class="card stat">
+          <span class="eyebrow">Left today</span>
+          <p class="stat-big accent" id="statLeft">0</p>
+          <p class="stat-note" id="statLeftNote"></p>
+        </article>
+      </section>
+
+      <div class="list-head">
+        <h2>Tasks <span class="badge" id="listCount">0</span></h2>
+        <label class="sort">
+          <span class="muted">Sort</span>
+          <select id="sortSelect" aria-label="Sort tasks">
+            <option value="due">Due date</option>
+            <option value="priority">Priority</option>
+            <option value="newest">Newest</option>
+            <option value="title">Title A to Z</option>
+          </select>
+        </label>
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+
+      <div class="empty" id="emptyState" hidden>
+        <span class="empty-icon"><svg class="ic"><use href="#i-inbox"/></svg></span>
+        <h3 id="emptyTitle">Nothing here yet</h3>
+        <p class="muted" id="emptyText">Add your first task to get started.</p>
+        <button class="btn btn-primary" data-action="add"><svg class="ic"><use href="#i-plus"/></svg>Add a task</button>
+      </div>
+    </main>
+
+    <!-- PHONE: bottom bar and floating add button -->
+    <nav class="bottom-nav" aria-label="Views">
+      <button data-view="all"><svg class="ic"><use href="#i-list"/></svg><span>All</span></button>
+      <button data-view="active"><svg class="ic"><use href="#i-circle"/></svg><span>Active</span></button>
+      <button data-view="today"><svg class="ic"><use href="#i-cal"/></svg><span>Today</span></button>
+      <button data-view="starred"><svg class="ic"><use href="#i-star"/></svg><span>Starred</span></button>
+      <button data-view="done"><svg class="ic"><use href="#i-done"/></svg><span>Completed</span></button>
+    </nav>
+    <button class="fab" data-action="add" aria-label="Add task"><svg class="ic"><use href="#i-plus"/></svg></button>
+  </div>
+
+  <!-- ADD / EDIT DIALOG -->
+  <dialog id="taskDialog" class="dialog" aria-labelledby="dialogTitle">
+    <form id="taskForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialogTitle">New task</h2>
+        <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="field">
+        <label for="fTitle">Title</label>
+        <input id="fTitle" name="title" maxlength="120" autocomplete="off" placeholder="What needs doing?" />
+        <p class="error" id="titleError" hidden>Enter a title for the task.</p>
+      </div>
+
+      <fieldset class="field">
+        <legend>Priority</legend>
+        <div class="seg">
+          <label><input type="radio" name="priority" value="low" /><span>Low</span></label>
+          <label><input type="radio" name="priority" value="medium" checked /><span>Medium</span></label>
+          <label><input type="radio" name="priority" value="high" /><span>High</span></label>
+        </div>
+      </fieldset>
+
+      <div class="row2">
+        <div class="field">
+          <label for="fDue">Due date</label>
+          <input id="fDue" name="due" type="date" />
+        </div>
+        <div class="field">
+          <label for="fProject">Project</label>
+          <select id="fProject" name="project">
+            <option>Work</option><option>Personal</option><option>Finance</option><option>School</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- EDIT -->
+       <div class="field">
+        <label for="fNotes">Notes <span class="muted">(optional)</span></label>
+        <textarea id="fNotes" name="notes" rows="3" maxlength="500" placeholder="Anything to remember"></textarea>
+      </div>
+
+      <label class="switch-row">
+        <span>Star this task</span>
+        <input type="checkbox" id="fStar" name="starred" class="switch" />
+      </label>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-danger" id="deleteBtn" data-action="delete-from-form" hidden>Delete task</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-action="close-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Add task</button>
+      </div>
+    </form>
+  </dialog>
+  
+  <!-- DELETE CONFIRMATION -->
+  <dialog id="confirmDialog" class="dialog dialog-small" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Delete this task?</h2>
+    <p class="muted" id="confirmText"></p>
+    <div class="dialog-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-action="cancel-delete">Keep it</button>
+      <button type="button" class="btn btn-danger-solid" data-action="confirm-delete">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- MESSAGE (used for save errors) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- SCRIPTS: order matters. Each file uses the ones above it. -->
+  <script src="js/storage.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+    </body>
+</html>

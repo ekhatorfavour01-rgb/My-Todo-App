@@ -1,0 +1,46 @@
+# Doable | Task Manager
+
+A simple task manager built with HTML, CSS and plain JavaScript. Add, edit, delete and finish tasks. Your tasks are saved in your browser, so they are still there when you come back.
+
+**Live demo:** _add your link here_
+
+## Features
+
+- Add, edit, delete and complete tasks (CRUD)
+- Priority (Low, Medium, High), due date, project and notes
+- Star important tasks
+- Status filters: All, Active, Completed, plus Today, Starred, and by project
+- Search and sort (due date, priority, newest, title)
+- Overdue tasks are highlighted, and a daily progress card shows how today is going
+- A smooth animation when a task is completed
+- Dark and light theme, remembered between visits
+- Works on laptop and phone
+- Saved in `localStorage`, no account or server needed
+
+## How to run
+
+1. Download or clone this folder.
+2. Open `index.html` in your browser (or use the Live Server extension in VS Code).
+
+## Project structure
+
+```
+index.html        the page
+css/style.css     all the styles (dark and light themes)
+js/storage.js     the only file that touches localStorage
+js/tasks.js       task logic: filter, search, sort, counts
+js/ui.js          draws the tasks and the form on the page
+js/app.js         starts the app and handles clicks
+```
+
+## What I learned
+
+- Keeping saving in one file so the storage can change later
+- Showing user text safely (`textContent`, not `innerHTML`)
+- Using the visitor's local date, not UTC
+- One click listener for the whole page (event delegation)
+- Building one layout that works on both phone and laptop
+
+## Author
+
+Favour Ekhator

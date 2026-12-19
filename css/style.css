@@ -1,0 +1,349 @@
+/* ==========================================================================
+   DOABLE STYLES  (css/style.css)
+   Order: 1 colours  2 reset  3 layout  4 sidebar  5 top bar  6 cards
+          7 task list  8 buttons and fields  9 dialogs  10 phone layout
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. COLOUR AND SIZE VARIABLES
+   What: every colour lives here once, as a variable like var(--accent).
+   Why: dark and light mode only change these values, nothing else.
+   Colour meaning: blue = action, green = done, amber = medium or due soon,
+   red = high priority, overdue or error.
+   ========================================================================== */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Manrope', 'Inter', system-ui, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 264px;
+  --touch: 44px; /* smallest comfortable tap size */
+}
+
+:root, [data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060a1c;
+  --surface: #0d1430;
+  --surface-2: #141d42;
+  --border: #243062;
+  --field: #6676ac;
+  --text: #eef4ff;
+  --muted: #9aa9d1;
+  --faint: #7283b0;
+  --accent: #00b4d8;
+  --accent-text: #00b4d8;
+  --on-accent: #04112b;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #f87171;
+  --star: #fbbf24;
+  --accent-soft: rgba(0, 180, 216, 0.14);
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --err-soft: rgba(248, 113, 113, 0.14);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f8fc;
+  --surface: #ffffff;
+  --surface-2: #e9f2f9;
+  --border: #d3e3ee;
+  --field: #7f93b2;
+  --text: #0a1030;
+  --muted: #4f5e7e;
+  --faint: #667593;
+  --accent: #0077b6;
+  --accent-text: #046291;
+  --on-accent: #ffffff;
+  --ok: #166534;
+  --warn: #92400e;
+  --err: #b91c1c;
+  --star: #b45309;
+  --accent-soft: #e3f2fa;
+  --ok-soft: #e4f5ea;
+  --warn-soft: #fcf0de;
+  --err-soft: #fde8e8;
+  --shadow: 0 12px 40px rgba(10, 16, 48, 0.16);
+}
+
+
+/* ==========================================================================
+   2. RESET AND BASICS
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .brand-name, .stat-big { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.01em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); }
+.err { color: var(--err); }
+.accent { color: var(--accent-text); }
+
+/* The keyboard focus ring: visible for keyboard users on everything. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+/* ==========================================================================
+   3. PAGE LAYOUT  (sidebar on the left, content on the right)
+   ========================================================================== */
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+.main { padding: 20px 32px 48px; max-width: 1100px; width: 100%; }
+.page-head { margin: 28px 0 20px; }
+.page-head h1 { font-size: 30px; }
+.page-head p { margin-top: 4px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+
+/* ==========================================================================
+   4. SIDEBAR
+   ========================================================================== */
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 20px 14px; background: var(--surface); border-right: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; }
+.brand-name { font-size: 18px; }
+.logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--on-accent); }
+.logo .ic { stroke-width: 3; }
+.brand .drawer-close { margin-left: auto; display: none; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-label { padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+  padding: 0 10px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted); font-weight: 500; text-align: left;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item.is-active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.nav-item .count { margin-left: auto; font-size: 12px; color: var(--faint); }
+.nav-item.is-active .count { color: var(--accent-text); }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; margin: 0 5px; }
+.dot-work { background: #38bdf8; }
+.dot-personal { background: #a78bfa; }
+.dot-finance { background: #f472b6; }
+.dot-school { background: #94a3b8; }
+
+
+/* ==========================================================================
+   5. TOP BAR  (search, theme, add)
+   ========================================================================== */
+.topbar { display: flex; align-items: center; gap: 12px; }
+.topbar .menu-btn { display: none; }
+.search { position: relative; flex: 1; max-width: 360px; }
+.search .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+.search input { width: 100%; height: var(--touch); padding: 0 12px 0 38px; border: 1px solid var(--field); border-radius: var(--radius-sm); background: var(--surface); }
+.search input::placeholder { color: var(--faint); }
+.topbar .add-top { margin-left: auto; }
+.topbar .search + .icon-btn { margin-left: auto; }
+.topbar .search + .icon-btn + .add-top { margin-left: 0; }
+
+[data-theme='dark'] .icon-sun, [data-theme='light'] .icon-moon { display: none; }
+
+
+/* ==========================================================================
+   6. THREE STAT CARDS
+   ========================================================================== */
+.stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+.stat { padding: 16px 18px; min-width: 0; }
+.stat-top { display: flex; justify-content: space-between; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stat-pct { font-size: 12px; font-weight: 700; color: var(--accent-text); }
+.stat-big { margin-top: 6px; font-size: 24px; }
+.stat-note { margin-top: 8px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { height: 6px; margin-top: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width 0.3s ease; }
+
+
+/* ==========================================================================
+   7. TASK LIST
+   ========================================================================== */
+.list-head { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 12px; }
+.list-head h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.badge { padding: 1px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+.sort { display: flex; align-items: center; gap: 8px; }
+.sort select { height: 36px; padding: 0 10px; border: 1px solid var(--field); border-radius: var(--radius-sm); background: var(--surface); }
+
+.task-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.task { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.task:first-child { border-top: 0; }
+.task:hover { background: var(--surface-2); }
+.task-main { flex: 1; min-width: 0; }
+.task-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.task.is-done .task-title { color: var(--faint); text-decoration: line-through; font-weight: 500; }
+.task.is-done .pill { opacity: 0.7; }
+
+/* The round tick button. The visible circle is 22px, the tappable area is 44px. */
+.check { position: relative; flex: none; width: var(--touch); height: var(--touch); margin: -10px -10px -10px -12px; border: 0; background: transparent; display: grid; place-items: center; }
+.check::before { content: ''; width: 22px; height: 22px; border: 2px solid var(--field); border-radius: 50%; transition: background 0.15s, border-color 0.15s; }
+.check .ic { position: absolute; width: 14px; height: 14px; stroke-width: 3.5; color: var(--bg); opacity: 0; }
+.check:hover::before { border-color: var(--accent); }
+.check[aria-checked='true']::before { background: var(--ok); border-color: var(--ok); }
+.check[aria-checked='true'] .ic { opacity: 1; }
+[data-theme='light'] .check .ic { color: #fff; }
+
+/* Completion animation: the circle fills and pops, the tick springs in,
+   the row flashes green and fades back, and the title colour fades. */
+.task { transition: background 0.2s; }
+.task-title { transition: color 0.3s; }
+.check::before { transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.check .ic { transform: scale(0.4); transition: opacity 0.15s 0.08s, transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1) 0.08s; }
+.check[aria-checked='true'] .ic { transform: scale(1); }
+.task.just-done { animation: done-flash 0.8s ease-out; }
+.task.just-done .check::before { animation: done-pop 0.35s ease-out; }
+@keyframes done-flash { 0% { background: var(--ok-soft); } 100% { background: transparent; } }
+@keyframes done-pop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+.pill { padding: 1px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.pill-high { background: var(--err-soft); color: var(--err); }
+.pill-medium { background: var(--warn-soft); color: var(--warn); }
+.pill-low { background: var(--surface-2); color: var(--muted); }
+.due, .project { display: inline-flex; align-items: center; gap: 5px; }
+.due .ic { width: 13px; height: 13px; }
+.due-soon { color: var(--accent-text); }
+.due-late { color: var(--err); font-weight: 600; }
+.project .dot { margin: 0; }
+
+.task-actions { display: flex; align-items: center; gap: 2px; }
+.hover-action { opacity: 0; }
+.task:hover .hover-action, .task:focus-within .hover-action { opacity: 1; }
+.star-btn.is-on { color: var(--star); }
+.star-btn.is-on .ic { fill: currentColor; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 20px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.empty h3 { font-size: 18px; }
+.empty .btn { margin-top: 10px; }
+.empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-text); }
+.empty-icon .ic { width: 26px; height: 26px; }
+
+
+/* ==========================================================================
+   8. BUTTONS AND FORM FIELDS
+   ========================================================================== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); padding: 0 18px; border: 1px solid var(--field); border-radius: var(--radius-sm); background: transparent; font-weight: 600; }
+.btn:hover { background: var(--surface-2); }
+.btn-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.1); }
+.btn-danger { border-color: transparent; color: var(--err); }
+.btn-danger:hover { background: var(--err-soft); }
+.btn-danger-solid { border-color: var(--err); background: var(--err); color: #fff; }
+[data-theme='dark'] .btn-danger-solid { color: #2a0606; }
+.btn-danger-solid:hover { background: var(--err); filter: brightness(1.1); }
+
+.icon-btn { display: inline-grid; place-items: center; width: var(--touch); height: var(--touch); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); }
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+.field label, .field legend { padding: 0; font-size: 13px; font-weight: 600; }
+.field input, .field select, .field textarea { width: 100%; min-height: var(--touch); padding: 10px 12px; border: 1px solid var(--field); border-radius: var(--radius-sm); background: var(--surface); }
+.field textarea { resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.field input[aria-invalid='true'] { border-color: var(--err); }
+.error { font-size: 12px; color: var(--err); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Priority: three buttons made from radio inputs. */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg label { position: relative; font-weight: 500; }
+.seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.seg span { display: grid; place-items: center; min-height: var(--touch); border: 1px solid var(--field); border-radius: var(--radius-sm); }
+.seg input:checked + span { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Star switch: a checkbox drawn like an on/off switch. */
+.switch-row { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); font-weight: 600; }
+.switch { appearance: none; position: relative; width: 44px; height: 26px; margin: 0; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--field); cursor: pointer; transition: background 0.15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--faint); transition: transform 0.15s, background 0.15s; }
+.switch:checked { background: var(--accent); border-color: var(--accent); }
+.switch:checked::after { transform: translateX(18px); background: var(--on-accent); }
+
+
+/* ==========================================================================
+   9. DIALOGS AND MESSAGE
+   ========================================================================== */
+.dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); overflow: auto; }
+.dialog::backdrop { background: rgba(2, 6, 23, 0.6); }
+.dialog-small { width: min(420px, calc(100vw - 32px)); }
+.dialog h2 { font-size: 20px; }
+.dialog-small h2 { margin-bottom: 6px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.dialog-foot { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+.spacer { flex: 1; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 18px; border: 1px solid var(--err); border-radius: var(--radius-sm); background: var(--surface); color: var(--err); font-weight: 600; box-shadow: var(--shadow); }
+
+
+/* ==========================================================================
+   10. PHONE LAYOUT (screens narrower than 820px)
+   The sidebar turns into a menu that slides in, a bottom bar appears,
+   and the Add button becomes a round button in the corner.
+   ========================================================================== */
+.bottom-nav, .fab, .scrim { display: none; }
+
+@media (max-width: 819px) {
+  .app { display: block; }
+  .main { padding: 14px 16px 120px; }
+
+  .sidebar { position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: min(312px, 86vw); height: auto; transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto; }
+  .sidebar.is-open { transform: none; box-shadow: var(--shadow); }
+  .brand .drawer-close, .topbar .menu-btn { display: inline-grid; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(2, 6, 23, 0.6); }
+  .scrim[hidden] { display: none; }
+
+  .topbar { gap: 8px; }
+  .search { max-width: none; }
+  .topbar .add-top { display: none; }
+  .topbar .search + .icon-btn { margin-left: 0; }
+
+  .page-head { margin: 20px 0 16px; }
+  .page-head h1 { font-size: 26px; }
+
+  .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-progress { grid-column: 1 / -1; }
+
+  .main .nav-item.is-active { background: var(--accent-soft); }
+
+  .task { padding: 12px; gap: 10px; align-items: flex-start; }
+  .check { margin-top: -4px; }
+  .hover-action { display: none; }
+  .task-actions { align-self: center; }
+  /* On a phone, tapping the title opens edit, so the actions are hidden. */
+  .task-main { cursor: pointer; }
+
+  .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+  .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 0 2px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .bottom-nav button.is-active { color: var(--accent-text); background: var(--accent-soft); }
+
+  .fab { display: grid; place-items: center; position: fixed; z-index: 15; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); }
+  .fab .ic { width: 24px; height: 24px; }
+
+  .dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: 92vh; border-radius: 20px 20px 0 0; border-bottom: 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .dialog-small { width: calc(100vw - 32px); max-width: 420px; margin: auto; border-radius: 16px; border-bottom: 1px solid var(--border); padding: 20px; }
+  .dialog-foot .btn { flex: 1; }
+  .dialog-foot .btn-danger { flex: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
